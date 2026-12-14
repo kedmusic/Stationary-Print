@@ -1,0 +1,19 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public shop metadata may be read by customers scanning the QR code,
+    // while shop creation and PIN verification run through the Next.js Admin SDK API.
+    match /shops/{shopId} {
+      allow read: if true;
+      allow write: if false;
+
+      // Print jobs under a shop: allow live onSnapshot reads for dashboard & ticket tracker;
+      // mutations are validated and performed server-side via Firebase Admin SDK.
+      match /jobs/{jobId} {
+        allow read: if true;
+        allow write: if false;
+      }
+    }
+  }
+}
